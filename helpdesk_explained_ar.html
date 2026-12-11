@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شرح مشروع الـ Help Desk بالعربي</title>
+<meta name="claude:search" content="صفحة شرح بالعربي من اليمين للشمال لمشروع Smart University Help Desk في مادة CF321. بتشرح Protégé والـ Reasoner وكل أجزاء التطبيق وخطوات الديمو، وفيها جدول مصطلحات. زي دليل مذاكرة للمناقشة.">
+<style>
+:root{--bg:#fafaf7;--card:#fff;--tx:#1d1d2b;--mut:#5f6480;--line:#e3e4ee;--acc:#6b4bff;--ok:#0e9f6e;--warn:#c2410c;--code:#f0efff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1120;--card:#181b30;--tx:#eef0ff;--mut:#a3a9cc;--line:#2c3050;--acc:#9d85ff;--ok:#2de2a0;--warn:#ffb86b;--code:#222648}}
+:root[data-theme="dark"]{--bg:#0f1120;--card:#181b30;--tx:#eef0ff;--mut:#a3a9cc;--line:#2c3050;--acc:#9d85ff;--ok:#2de2a0;--warn:#ffb86b;--code:#222648}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;line-height:2;font-size:17px}
+main{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.7rem;margin:.3em 0;color:var(--acc)}h2{font-size:1.3rem;margin:1.8em 0 .4em;border-bottom:2px solid var(--acc);padding-bottom:4px}h3{font-size:1.05rem;margin:1.2em 0 .2em;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin:12px 0}
+.note{border-right:4px solid var(--warn);padding-right:12px;color:var(--mut)}
+code,.ltr{direction:ltr;unicode-bidi:isolate;background:var(--code);padding:1px 6px;border-radius:6px;font-family:Consolas,monospace;font-size:.92em}
+pre{direction:ltr;text-align:left;background:var(--code);padding:10px 14px;border-radius:10px;overflow-x:auto}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px}th,td{border:1px solid var(--line);padding:6px 10px;text-align:right}th{background:var(--code)}
+ol,ul{padding-right:24px;padding-left:0}li{margin:.2em 0}.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}
+</style></head>
+<body><main>
+<h1>شرح المشروع بالعربي 🧠</h1>
+<p class="note">اقري الصفحة بالترتيب. الكلمات الإنجليزي (زي <code>assignedTo</code>) هي أسماء حقيقية في الملف، اتعودي عليها.</p>
+
+<h2>1) الصورة الكبيرة</h2>
+<div class="card"><p>عندك <b>ملف واحد</b> اسمه <code>helpdesk.owl</code> هو "العقل": فيه المعلومات والقواعد. وفيه طريقتين تتعاملي بيه:</p>
+<ul><li><b>Protégé:</b> بتفتحي الملف وتشغّلي الـ Reasoner بإيدك وتشوفي المنطق نفسه. ده اللي المشروع بيتقيّم عليه.</li>
+<li><b>التطبيق:</b> واجهة بتستخدم نفس الملف ونفس الـ Reasoner من ورا الستار، وبتتصرف على النتيجة (تعيّن، ترتّب، تصعّد).</li></ul></div>
+
+<h2>2) شرح Protégé</h2>
+<h3>الـ Reasoner (اسمه HermiT)</h3>
+<p>برنامج بياخد اللي كتبتيه ويطبّق عليه منطق ويطلّع <b>معلومات جديدة</b> ما كتبتيهاش. لما بتعملي Start reasoner بيعمل حاجتين: يتأكد إن مفيش تناقض، ويستنتج. والاستنتاجات بتظهر <b>بخلفية صفراء</b>.</p>
+<h3>التبويبات</h3>
+<div class="wrap"><table><tr><th>التبويب</th><th>معناه</th><th>مثال من مشروعنا</th></tr>
+<tr><td>Classes</td><td>الأنواع</td><td><code>Ticket</code>، <code>Service</code>، <code>SupportTeam</code></td></tr>
+<tr><td>Individuals</td><td>الأمثلة الفعلية</td><td><code>T1_LMS_Login</code> تذكرة، <code>LMS</code> خدمة</td></tr>
+<tr><td>Object properties</td><td>علاقة بين فردين</td><td><code>affectsService</code>، <code>supportedBy</code></td></tr>
+<tr><td>Data properties</td><td>قيمة على فرد</td><td><code>severity = 2</code>، <code>isDown = false</code></td></tr>
+<tr><td>DL Query</td><td>سؤال والإجابة من المنطق</td><td><code>HighPriorityTicket</code></td></tr></table></div>
+
+<h3>اللي شفتيه على <code>T1_LMS_Login</code></h3>
+<ul><li><b>Asserted</b> (أنا كتبته): التذكرة بتأثر على LMS، severity = 2، كاتبها Sara.</li>
+<li><b>Inferred</b> (الـ Reasoner استنتجه، أصفر): <code>assignedTo ApplicationsTeam</code>.</li></ul>
+<p>ليه؟ عشان فيه قاعدة (<b>Property chain</b>) بتقول: لو التذكرة بتأثر على خدمة، والخدمة بيدعمها فريق، يبقى التذكرة تروح للفريق ده. LMS بيدعمها ApplicationsTeam، فالنتيجة طلعت لوحدها.</p>
+
+<h3>اللي عملتيه في الخطوة الخامسة (<code>isDown = true</code>)</h3>
+<p>غيّرتي fact واحد: الشبكة بقت واقعة. وفيه تعريف بيقول: <b>AffectedService</b> = أي خدمة بتعتمد (<code>dependsOn</code>) على خدمة واقعة. والعلاقة <b>متعدّية (Transitive)</b>: LMS تعتمد على SSO، وSSO على الشبكة، يبقى LMS تعتمد على الشبكة. عشان كده طلعت 6 خدمات متأثرة. أنتي مكتبتيش ولا واحدة، الـ Reasoner هو اللي استنتجهم.</p>
+
+<h2>3) شرح صفحة التطبيق</h2>
+<div class="card">
+<h3>📅 Vibe of the semester</h3><p>بتحددي الفترة (عادية / فاينل / نزول درجات). أي تذكرة جديدة بتاخد الفترة دي، لأن مشكلة في SIS وقت الفاينل أهم من الأيام العادية.</p>
+<h3>🗣️ Spill the issue</h3><p>فورم تقديم تذكرة: اسمك، نوعك (طالب / دكتور / موظف)، الخدمة، نوع المشكلة، والخطورة 1 لـ 5. التطبيق <b>مبيقررش بنفسه</b>، بيضيفها كـ facts ويشغّل الـ Reasoner.</p>
+<h3>🕸️ Dependency map</h3><p>الرسم بيوضح مين بيعتمد على مين. الألوان من استنتاج الـ Reasoner:</p>
+<ul><li><span class="ok">أخضر</span>: شغالة.</li><li><span class="warn">أحمر</span>: واقعة (أنتي علّمتيها).</li><li><b>برتقالي</b>: متأثرة (الـ Reasoner استنتجها).</li><li>رمادي: الحضور الورقي، مالوش اعتماد على حاجة.</li></ul>
+<h3>🎫 The queue (جدول التذاكر)</h3>
+<ul><li><b>Team (inferred):</b> الفريق المسؤول، من الـ chain.</li>
+<li><b>Priority (inferred):</b> HIGH لو واحدة من دول: خدمة حرجة بخطورة عالية، أو فاينل/درجات على SIS، أو دكتور بيبلّغ عن خدمة حرجة، أو مرتبطة بعطل.</li>
+<li><b>Reasoner receipts:</b> الملاحظات (🔴 عطل، ⚠ تصعيد، 📄 عملية ورقية).</li>
+<li><b>Status:</b> دي الوحيدة اللي بتتغير بإيدك، مش من الـ Reasoner.</li></ul>
+<h3>🎛️ Chaos controls</h3>
+<p>أهم جزء في الديمو، لأن كل زرار <b>يغيّر fact</b>:</p>
+<ul><li><b>Break it 💥:</b> نفس <code>isDown = true</code> اللي عملتيه في Protégé.</li>
+<li><b>Team went offline:</b> الفريق بقى <code>unavailable</code>، فتذاكره تتصعّد للفريق الاحتياطي ITServiceDesk.</li>
+<li><b>Swap who owns a service:</b> بتغيّري <code>supportedBy</code>، فتذاكر الخدمة بتنتقل لفريق تاني.</li></ul></div>
+
+<h2>4) اللي بيحصل مع كل ضغطة في التطبيق</h2>
+<ol><li>التطبيق بيحمّل <code>helpdesk.owl</code> من الأول.</li><li>بيضيف عليه كل اللي عملتيه من الصفحة (تذاكر، أعطال، فرق غايبة).</li><li>بيشغّل HermiT (نفس اللي في Protégé).</li><li>بيقرا النتايج: <code>assignedTo</code> والكلاسات المستنتجة.</li><li>بيرسم الصفحة بالألوان والتعيين على أساسها.</li></ol>
+<p>عشان كده الصفحة بتتأخر 3 لـ 5 ثواني: فيه استنتاج فعلي بيحصل كل مرة.</p>
+
+<h2>5) لو الدكتور سأل: إيه الفرق بين Protégé والتطبيق؟</h2>
+<div class="card"><p>"الـ Ontology والـ Reasoner هما اللي بياخدوا القرار في الاتنين. Protégé بنعرض بيه المنطق والاستنتاج نفسه، والتطبيق بيستخدم نفس الملف ونفس الـ Reasoner عشان ياخد إجراء فعلي زي تعيين التذكرة وترتيبها وتصعيدها."</p></div>
+
+<h2>6) خطوات الديمو بالترتيب</h2>
+<ol><li>Protégé: افتحي الملف ← Reasoner ← HermiT ← Start reasoner.</li>
+<li>اشرحي <code>T1_LMS_Login</code>: الحقائق، القاعدة (chain)، والنتيجة <code>assignedTo ApplicationsTeam</code>.</li>
+<li>DL Query: اكتبي <code>HighPriorityTicket</code> واشرحي ليه T3 وT4 بس.</li>
+<li><b>غيّري fact:</b> <code>CampusNetwork isDown = true</code> ← Synchronize reasoner ← استعلمي <code>AffectedService</code> (6 خدمات).</li>
+<li>التطبيق: قدّمي تذكرة على SIS_Portal في فترة الفاينل ← تطلع HIGH.</li>
+<li>اضغطي Break it على CampusNetwork ← الشجرة تتلوّن والتذاكر تتغير.</li>
+<li>اعملي ApplicationsTeam offline ← يظهر "escalated to ITServiceDesk".</li></ol>
+
+<h2>7) مصطلحات تحفظيها</h2>
+<div class="wrap"><table><tr><th>المصطلح</th><th>معناه ببساطة</th></tr>
+<tr><td>Ontology</td><td>وصف منظم للمجال: أنواع وعلاقات وأمثلة</td></tr>
+<tr><td>Asserted</td><td>حاجة أنا كتبتها</td></tr>
+<tr><td>Inferred</td><td>حاجة الـ Reasoner استنتجها</td></tr>
+<tr><td>Property chain</td><td>قاعدة: لو A ربطت B وB ربطت C، يبقى A ربطت C</td></tr>
+<tr><td>Transitive</td><td>العلاقة بتتسلسل (A تعتمد على B وB على C ⇒ A تعتمد على C)</td></tr>
+<tr><td>Defined class</td><td>تعريف بشرط: أي فرد يحققه يتصنف فيها تلقائي</td></tr>
+<tr><td>Subclass</td><td>نوع فرعي: <code>LoginProblem</code> هي <code>AccessProblem</code> تلقائي</td></tr>
+<tr><td>Disjoint</td><td>كلاسين مينفعش فرد يكون فيهم مع بعض (لو حصل ⇒ Inconsistent)</td></tr>
+<tr><td>Open World</td><td>اللي مش مكتوب = مجهول مش غلط. عشان كده لازم نسجّل <code>isDown</code> صراحةً</td></tr>
+<tr><td>DL Query</td><td>سؤال بلغة الـ Description Logic عن الأفراد المستنتجين</td></tr></table></div>
+
+<h2>8) أسئلة محتمل الدكتور يسألها</h2>
+<div class="card"><ul>
+<li><b>ليه Reasoner مش if/else؟</b> القواعد في الـ Ontology، نغيّر البيانات من غير ما نعدّل كود، وهو بيكتشف التناقضات ويربط الاستنتاجات ببعض.</li>
+<li><b>ليه T1 مش Urgent؟</b> LMS حرجة (4) بس severity = 2 والشرط 3 أو أكتر، فهي Critical بس مش Urgent.</li>
+<li><b>ليه الحضور الورقي مبيتأثرش بعطل الشبكة؟</b> مالوش <code>dependsOn</code>، وهو <code>NonDigitalService</code>.</li>
+<li><b>ليه لازم نسجل isDown؟</b> Open World: الـ Reasoner مبيفترضش إن حاجة عطلانة.</li>
+<li><b>إيه المبتكر فيها؟</b> انتشار العطل عبر الاعتماد المتسلسل، وأولوية حسب فترة الامتحانات ونوع المستخدم، والتصعيد التلقائي، والعمليات الورقية.</li></ul></div>
+</main></body></html>
